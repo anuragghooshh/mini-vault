@@ -1,6 +1,7 @@
+from typing import Annotated
 import uuid
 
-from fastapi import APIRouter, UploadFile,File, HTTPException, status
+from fastapi import APIRouter, UploadFile,File, HTTPException, status, Depends
 from fastapi.responses import FileResponse
 
 from app.services.storage import LocalStorage
@@ -11,18 +12,29 @@ from app.schemas.file import (
     FileListResponse
 )
 from app.core.config import settings
+from app.core.dependencies import get_metadata,get_storage
 
 router = APIRouter(prefix="/api/files", tags=["Files"])
 
-storage = LocalStorage()
-metadata = MetadataService()
+StorageDep =Annotated[
+    LocalStorage,
+    Depends(get_storage)
+]
+
+MetadataDep = Annotated[
+    LocalStorage,
+    Depends(get_metadata)
+]
 
 @router.post(
     "/upload",
     response_model=FileUploadResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def upload_file(file:UploadFile=File(...)):
+async def upload_file(file:UploadFile=File(...),
+    storage: StorageDep = None,
+    metadata: MetadataDep= None,
+):
     file_id = str(uuid.uuid4())
 
     file_name = file.filename or "unnamed"
@@ -64,7 +76,8 @@ async def upload_file(file:UploadFile=File(...)):
         await file.close()
 
 @router.get("", response_model=FileListResponse)
-async def list_files():
+async def list_files(storage: StorageDep = None,
+    metadata: MetadataDep= None,):
     files = metadata.list_all()
 
     return {
@@ -73,7 +86,8 @@ async def list_files():
     }
 
 @router.get("/{file_id}", response_model=FileMetadata)
-async def get_file(file_id:uuid.UUID):
+async def get_file(file_id:uuid.UUID,storage: StorageDep = None,
+    metadata: MetadataDep= None,):
     file = metadata.get(str(file_id))
 
     if not file:
@@ -85,7 +99,8 @@ async def get_file(file_id:uuid.UUID):
     return file
 
 @router.get("/{file_id}/download")
-async def download_file(file_id:uuid.UUID):
+async def download_file(file_id:uuid.UUID,storage: StorageDep = None,
+    metadata: MetadataDep= None,):
     file_id = str(file_id)
     file = metadata.get(file_id)
 
@@ -111,7 +126,8 @@ async def download_file(file_id:uuid.UUID):
     )
 
 @router.delete("/{file_id}")
-async def delete_file(file_id: uuid.UUID):
+async def delete_file(file_id: uuid.UUID,storage: StorageDep = None,
+    metadata: MetadataDep= None,):
     file_id = str(file_id)
     file = metadata.get(file_id)
 

@@ -42,8 +42,8 @@ from app.core.config import settings
 
 class LocalStorage(StorageService):
 
-    def __init__(self):
-        self.storage_dir = settings.STORAGE_DIR
+    def __init__(self, storage_dir: Path = None):
+        self.storage_dir = storage_dir or settings.STORAGE_DIR
 
         self.storage_dir.mkdir(
             parents=True,
