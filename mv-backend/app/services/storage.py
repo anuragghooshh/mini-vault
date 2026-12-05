@@ -64,19 +64,28 @@ class LocalStorage(StorageService):
 
         file_size = 0
 
-        async with aiofiles.open(file_path, "wb") as out_file:
+        try:
+            async with aiofiles.open(file_path, "wb") as out_file:
 
-            while chunk := file.read(1024 * 1024):
+                while chunk := file.read(1024 * 1024):
 
-                await out_file.write(chunk)
+                    await out_file.write(chunk)
 
-                file_size += len(chunk)
+                    file_size += len(chunk)
 
-        return {
-            "file_id": file_id,
-            "file_name": file_name,
-            "size": file_size
-        }
+                    if file_size > settings.MAX_FILE_SIZE:
+                        raise ValueError("File size exceeds the maximum allowed size")
+
+                    await out_file.write(chunk)
+
+            return {
+                "file_id": file_id,
+                "file_name": file_name,
+                "size": file_size
+            }
+        except Exception:
+            file_path.unlink(missing_ok=True)
+            raise
 
     async def get(self, file_id: str) -> Path:
 
