@@ -76,8 +76,6 @@ class LocalStorage(StorageService):
                     if file_size > settings.MAX_FILE_SIZE:
                         raise ValueError("File size exceeds the maximum allowed size")
 
-                    await out_file.write(chunk)
-
             return {
                 "file_id": file_id,
                 "file_name": file_name,
