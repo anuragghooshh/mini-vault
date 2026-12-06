@@ -76,6 +76,9 @@ class LocalStorage(StorageService):
                     if file_size > settings.MAX_FILE_SIZE:
                         raise ValueError("File size exceeds the maximum allowed size")
 
+            if file_size == 0:
+                raise ValueError("Empty files are not allowed")
+
             return {
                 "file_id": file_id,
                 "file_name": file_name,

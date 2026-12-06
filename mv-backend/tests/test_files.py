@@ -133,3 +133,49 @@ def test_upload_file_too_large(client):
     )
 
     assert response.status_code == 413
+
+
+def test_get_nonexistent_file(client):
+    response = client.get(
+        "/api/files/00000000-0000-0000-0000-000000000001"
+    )
+
+    assert response.status_code == 404
+
+
+def test_download_nonexistent_file(client):
+    response = client.get(
+        "/api/files/00000000-0000-0000-0000-000000000001/download"
+    )
+
+    assert response.status_code == 404
+
+
+def test_delete_nonexistent_file(client):
+    response = client.delete(
+        "/api/files/00000000-0000-0000-0000-000000000001"
+    )
+
+    assert response.status_code == 404
+
+
+def test_invalid_file_id(client):
+    response = client.get("/api/files/not-a-uuid")
+
+    assert response.status_code == 422
+
+
+def test_empty_file_upload(client):
+
+    response = client.post(
+        "/api/files/upload",
+        files={
+            "file": (
+                "empty.txt",
+                b"",
+                "text/plain"
+            )
+        }
+    )
+
+    assert response.status_code == 413

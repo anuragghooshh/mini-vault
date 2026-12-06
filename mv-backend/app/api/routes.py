@@ -3,6 +3,7 @@ import uuid
 
 from fastapi import APIRouter, UploadFile,File, HTTPException, status, Depends
 from fastapi.responses import FileResponse
+from pathlib import PurePath
 
 from app.services.storage import LocalStorage
 from app.services.metadata import MetadataService
@@ -22,7 +23,7 @@ StorageDep =Annotated[
 ]
 
 MetadataDep = Annotated[
-    LocalStorage,
+    MetadataService,
     Depends(get_metadata)
 ]
 
@@ -37,10 +38,16 @@ async def upload_file(file:UploadFile=File(...),
 ):
     file_id = str(uuid.uuid4())
 
-    file_name = file.filename or "unnamed"
+    file_name = PurePath((file.filename or "unnamed").replace("\\", "/")).name
     content_type = file.content_type or "application/octet-stream"
 
     try:
+        if not file_name:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid filename"
+            )
+            
         result = await storage.save(
             file_id=file_id,
             file=file.file,
