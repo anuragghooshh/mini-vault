@@ -9,3 +9,8 @@
 *.pyzw
 *.pyzwz
 *.pyzwzw
+*.pytest_cache
+*.__pycache__
+*.txt
+*.db
+*.bin
