@@ -9,7 +9,8 @@ from app.core.config import settings
 class MetadataService:
 
     def __init__(self, db_path:Path = None):
-        self.db_path = db_path or settings.STORAGE_DIR.parent / "clouddrop.db"
+        self.db_path = db_path or settings.STORAGE_DIR.parent / "data" / "clouddrop.db"
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
         self._initialize()
 
