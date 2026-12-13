@@ -1,16 +1,26 @@
-*.env
-*.log
-*.pyc
-*.pyo
-*.pyd
-*.pyw
-*.pyz
-*.pywz
-*.pyzw
-*.pyzwz
-*.pyzwzw
-*.pytest_cache
-*.__pycache__
-*.txt
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+.pytest_cache/
+
+# SQLite
 *.db
-*.bin
+*.db-shm
+*.db-wal
+
+# Uploaded files
+mv-backend/storage/
+mv-backend/data/
+
+# Next.js
+mv-frontend/node_modules/
+mv-frontend/.next/
+
+# Environment
+mv-frontend/.env.local
+
+# IDE
+.vscode/
+.idea/
